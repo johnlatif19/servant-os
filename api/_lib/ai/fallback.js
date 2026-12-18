@@ -1,7 +1,3 @@
-/**
- * Local template-based fallback when no AI provider is configured.
- * Never sends personal data anywhere.
- */
 export function fallbackGenerate(prompt, type) {
   const p = (prompt || '').toLowerCase();
 
