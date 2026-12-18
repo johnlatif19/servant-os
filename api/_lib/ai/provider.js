@@ -1,10 +1,5 @@
 import { fallbackGenerate } from './fallback.js';
 
-/**
- * Optional free AI provider (e.g., Groq free tier, Google Gemini free tier).
- * Configure via env: AI_PROVIDER_URL, AI_PROVIDER_KEY, AI_MODEL.
- * If missing → fallback.
- */
 export async function generateAI({ prompt, type }) {
   const url = process.env.AI_PROVIDER_URL;
   const key = process.env.AI_PROVIDER_KEY;
