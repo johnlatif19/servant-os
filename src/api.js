@@ -20,6 +20,10 @@ function q(params) {
 }
 
 export const api = {
+  // Auth
+  register: (payload) => apiFetch('/api/index?resource=auth&action=register', {
+    method: 'POST', body: JSON.stringify(payload), noAuth: true,
+  }),
   login: (email, password) => apiFetch('/api/index?resource=auth&action=login', {
     method: 'POST', body: JSON.stringify({ email, password }), noAuth: true,
   }),
@@ -30,17 +34,29 @@ export const api = {
   changePassword: (new_password) => apiFetch('/api/index?resource=auth&action=change_password', {
     method: 'POST', body: JSON.stringify({ new_password }),
   }),
+
+  // Dashboard
   dashboard: () => apiFetch('/api/index?resource=dashboard'),
-  list: (resource, filters = {}) => apiFetch(`/api/index?${q({ resource, ...filters })}`),
-  get: (resource, id) => apiFetch(`/api/index?${q({ resource, id })}`),
-  create: (resource, payload) => apiFetch(`/api/index?resource=${resource}`, {
-    method: 'POST', body: JSON.stringify(payload),
-  }),
-  update: (resource, id, payload) => apiFetch(`/api/index?${q({ resource, id })}`, {
-    method: 'PATCH', body: JSON.stringify(payload),
-  }),
-  remove: (resource, id) => apiFetch(`/api/index?${q({ resource, id })}`, { method: 'DELETE' }),
-  ai: (prompt, type) => apiFetch('/api/index?resource=ai', {
-    method: 'POST', body: JSON.stringify({ prompt, type }),
-  }),
+
+  // Generic CRUD
+  list: (resource, filters = {}) =>
+    apiFetch(`/api/index?${q({ resource, ...filters })}`),
+  get: (resource, id) =>
+    apiFetch(`/api/index?${q({ resource, id })}`),
+  create: (resource, payload) =>
+    apiFetch(`/api/index?resource=${resource}`, {
+      method: 'POST', body: JSON.stringify(payload),
+    }),
+  update: (resource, id, payload) =>
+    apiFetch(`/api/index?${q({ resource, id })}`, {
+      method: 'PATCH', body: JSON.stringify(payload),
+    }),
+  remove: (resource, id) =>
+    apiFetch(`/api/index?${q({ resource, id })}`, { method: 'DELETE' }),
+
+  // AI
+  ai: (prompt, type) =>
+    apiFetch('/api/index?resource=ai', {
+      method: 'POST', body: JSON.stringify({ prompt, type }),
+    }),
 };
