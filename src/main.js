@@ -48,24 +48,41 @@ function renderShell(activePath, content) {
         el('a', {
           class: 'nav-item' + (r.path === activePath ? ' active' : ''),
           href: '#' + r.path,
-          onClick: () => { document.getElementById('sidebar')?.classList.remove('open'); },
+          onClick: () => {
+            document.getElementById('sidebar')?.classList.remove('open');
+            document.getElementById('sidebar-backdrop')?.classList.remove('open');
+          },
         }, el('span', { class: 'icon' }, r.icon), r.label)
       )
     ),
     el('div', { class: 'sidebar-footer' }, 'v1.0')
   );
 
+  const backdrop = el('div', {
+    class: 'sidebar-backdrop',
+    id: 'sidebar-backdrop',
+    onClick: () => {
+      document.getElementById('sidebar')?.classList.remove('open');
+      document.getElementById('sidebar-backdrop')?.classList.remove('open');
+    },
+  });
+
   const topbar = el('header', { class: 'topbar' },
     el('button', { class: 'menu-toggle', onClick: () => {
       document.getElementById('sidebar')?.classList.toggle('open');
+      document.getElementById('sidebar-backdrop')?.classList.toggle('open');
     } }, '☰'),
     el('div', { class: 'topbar-title' }, routes.find((r) => r.path === activePath)?.label || t.appName),
     el('div', { class: 'topbar-user' },
-      el('span', {}, state.profile?.full_name || state.user?.email || ''),
-      el('button', { class: 'btn btn-sm btn-ghost', onClick: async () => {
-        await logout();
-        navigate('/login');
-      } }, t.logout)
+      el('span', { class: 'user-name' }, state.profile?.full_name || state.user?.email || ''),
+      el('button', {
+        class: 'logout-btn',
+        title: t.logout,
+        onClick: async () => {
+          await logout();
+          navigate('/login');
+        }
+      }, '🚪', el('span', { class: 'label' }, t.logout))
     )
   );
 
@@ -75,7 +92,7 @@ function renderShell(activePath, content) {
   );
 
   app.innerHTML = '';
-  app.appendChild(el('div', { class: 'app-shell' }, sidebar, main));
+  app.appendChild(el('div', { class: 'app-shell' }, sidebar, backdrop, main));
 }
 
 async function render() {
