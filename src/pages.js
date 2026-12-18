@@ -514,4 +514,396 @@ export async function attendancePage() {
 
     tableWrap.appendChild(dataTable(
       [
-        { key: 'full_name', label: t.youth
+        { key: 'full_name', label: t.youth_name },
+        { key: 'school_year', label: t.school_year, render: (r) => t[r.school_year] || r.school_year },
+        { key: 'status', label: t.status, render: (r) =>
+          r._status ? badge(t[r._status] || r._status, r._status === 'present' ? 'success' : r._status === 'absent' ? 'danger' : 'warning') : '—' },
+      ],
+      rows,
+      (row) => {
+        const mk = (status, label) => el('button', {
+          class: 'btn btn-sm ' + (row._status === status ? 'btn-primary' : 'btn-secondary'),
+          onClick: async () => {
+            const r = await api.create('attendance', { meeting_id: mid, youth_id: row.id, status });
+            if (r.ok) { toast(t.updated, 'success'); window.dispatchEvent(new Event('route:refresh')); }
+            else toast(r.error || t.error, 'error');
+          }
+        }, label);
+        return [mk('present', t.present), mk('absent', t.absent), mk('excused', t.excused)];
+      }
+    ));
+  };
+
+  meetingSelect.addEventListener('change', renderTable);
+
+  root.appendChild(el('div', { class: 'page-header' },
+    el('h1', { class: 'page-title' }, t.nav_attendance)
+  ));
+
+  root.appendChild(el('div', { class: 'card mb-4' },
+    field(t.nav_meetings, meetingSelect)
+  ));
+
+  root.appendChild(el('div', { class: 'card' }, tableWrap));
+  renderTable();
+
+  return root;
+}
+
+/* ============================================================
+   TASKS
+   ============================================================ */
+export async function tasksPage() {
+  const root = el('div', {}, loader());
+  const [res, servantsRes] = await Promise.all([api.list('tasks'), api.list('servants')]);
+  root.innerHTML = '';
+
+  const rows = res.data || [];
+  const servants = servantsRes.data || [];
+
+  const openForm = (row = null) => {
+    const title = input({ value: row?.title || '' });
+    const desc = textarea({ value: row?.description || '' });
+    const assigned = select([{ value: '', label: '—' }, ...servants.map((s) => ({ value: s.id, label: s.profiles?.full_name || s.id }))],
+      { value: row?.assigned_to || '' });
+    const priority = select([
+      { value: 'low', label: t.low }, { value: 'medium', label: t.medium }, { value: 'high', label: t.high },
+    ], { value: row?.priority || 'medium' });
+    const status = select([
+      { value: 'pending', label: t.pending }, { value: 'in_progress', label: t.in_progress }, { value: 'completed', label: t.completed },
+    ], { value: row?.status || 'pending' });
+    const due = input({ type: 'date', value: row?.due_date || '' });
+
+    const footer = el('div', { class: 'flex gap-2' },
+      el('button', { class: 'btn btn-secondary', onClick: () => m.close() }, t.cancel),
+      el('button', { class: 'btn btn-primary', onClick: async () => {
+        try {
+          const payload = {
+            title: title.value.trim(), description: desc.value.trim() || null,
+            assigned_to: assigned.value || null, priority: priority.value, status: status.value,
+            due_date: due.value || null,
+          };
+          const r = row ? await api.update('tasks', row.id, payload) : await api.create('tasks', payload);
+          if (!r.ok) throw new Error(r.error);
+          toast(row ? t.updated : t.created, 'success');
+          m.close();
+          window.dispatchEvent(new Event('route:refresh'));
+        } catch (e) { toast(e.message || t.error, 'error'); }
+      } }, t.save)
+    );
+
+    const m = openModal({
+      title: row ? t.edit : t.add,
+      body: el('div', {},
+        field(t.task_title, title),
+        field(t.description, desc),
+        el('div', { class: 'form-row' }, field(t.priority, priority), field(t.status, status)),
+        el('div', { class: 'form-row' }, field(t.responsible_servant, assigned), field(t.due_date, due))
+      ),
+      footer,
+    });
+  };
+
+  root.appendChild(el('div', { class: 'page-header' },
+    el('h1', { class: 'page-title' }, t.nav_tasks),
+    el('div', { class: 'page-actions' },
+      el('button', { class: 'btn btn-primary', onClick: () => openForm() }, '+ ' + t.add)
+    )
+  ));
+
+  root.appendChild(el('div', { class: 'card' },
+    dataTable(
+      [
+        { key: 'title', label: t.task_title },
+        { key: 'assigned', label: t.responsible_servant, render: (r) => r.servants?.profiles?.full_name || '—' },
+        { key: 'priority', label: t.priority, render: (r) =>
+          badge(t[r.priority] || r.priority, r.priority === 'high' ? 'danger' : r.priority === 'medium' ? 'warning' : 'muted') },
+        { key: 'status', label: t.status, render: (r) =>
+          badge(t[r.status] || r.status, r.status === 'completed' ? 'success' : r.status === 'in_progress' ? 'info' : 'muted') },
+        { key: 'due_date', label: t.due_date, render: (r) => r.due_date || '—' },
+      ],
+      rows,
+      (row) => [
+        el('button', { class: 'btn btn-sm btn-secondary', onClick: () => openForm(row) }, t.edit),
+        el('button', { class: 'btn btn-sm btn-danger', onClick: async () => {
+          if (!(await confirmDialog())) return;
+          const r = await api.remove('tasks', row.id);
+          if (r.ok) { toast(t.deleted, 'success'); window.dispatchEvent(new Event('route:refresh')); }
+          else toast(r.error || t.error, 'error');
+        } }, t.delete),
+      ]
+    )
+  ));
+
+  return root;
+}
+
+/* ============================================================
+   FOLLOWUPS
+   ============================================================ */
+export async function followupsPage() {
+  const root = el('div', {}, loader());
+  const [res, youthRes, servantsRes] = await Promise.all([
+    api.list('followups'), api.list('youth'), api.list('servants'),
+  ]);
+  root.innerHTML = '';
+
+  const rows = res.data || [];
+  const youth = youthRes.data || [];
+  const servants = servantsRes.data || [];
+
+  const openForm = (row = null) => {
+    const youthSel = select([{ value: '', label: '—' }, ...youth.map((y) => ({ value: y.id, label: y.full_name }))],
+      { value: row?.youth_id || '' });
+    const assigned = select([{ value: '', label: '—' }, ...servants.map((s) => ({ value: s.id, label: s.profiles?.full_name || s.id }))],
+      { value: row?.assigned_to || '' });
+    const reason = input({ value: row?.reason || '' });
+    const notes = textarea({ value: row?.notes || '' });
+    const status = select([
+      { value: 'pending', label: t.pending }, { value: 'completed', label: t.completed }, { value: 'overdue', label: t.overdue },
+    ], { value: row?.status || 'pending' });
+    const due = input({ type: 'date', value: row?.due_date || '' });
+
+    const footer = el('div', { class: 'flex gap-2' },
+      el('button', { class: 'btn btn-secondary', onClick: () => m.close() }, t.cancel),
+      el('button', { class: 'btn btn-primary', onClick: async () => {
+        try {
+          const payload = {
+            youth_id: youthSel.value, assigned_to: assigned.value || null,
+            reason: reason.value.trim() || null, notes: notes.value.trim() || null,
+            status: status.value, due_date: due.value || null,
+          };
+          const r = row ? await api.update('followups', row.id, payload) : await api.create('followups', payload);
+          if (!r.ok) throw new Error(r.error);
+          toast(row ? t.updated : t.created, 'success');
+          m.close();
+          window.dispatchEvent(new Event('route:refresh'));
+        } catch (e) { toast(e.message || t.error, 'error'); }
+      } }, t.save)
+    );
+
+    const m = openModal({
+      title: row ? t.edit : t.add,
+      body: el('div', {},
+        el('div', { class: 'form-row' }, field(t.youth_name, youthSel), field(t.responsible_servant, assigned)),
+        field(t.followup_reason, reason),
+        field(t.followup_notes, notes),
+        el('div', { class: 'form-row' }, field(t.status, status), field(t.due_date, due))
+      ),
+      footer,
+    });
+  };
+
+  root.appendChild(el('div', { class: 'page-header' },
+    el('h1', { class: 'page-title' }, t.nav_followups),
+    el('div', { class: 'page-actions' },
+      el('button', { class: 'btn btn-primary', onClick: () => openForm() }, '+ ' + t.add)
+    )
+  ));
+
+  root.appendChild(el('div', { class: 'card' },
+    dataTable(
+      [
+        { key: 'youth', label: t.youth_name, render: (r) => r.youth?.full_name || '—' },
+        { key: 'assigned', label: t.responsible_servant, render: (r) => r.servants?.profiles?.full_name || '—' },
+        { key: 'status', label: t.status, render: (r) =>
+          badge(t[r.status] || r.status, r.status === 'completed' ? 'success' : r.status === 'overdue' ? 'danger' : 'warning') },
+        { key: 'due_date', label: t.due_date, render: (r) => r.due_date || '—' },
+      ],
+      rows,
+      (row) => [
+        el('button', { class: 'btn btn-sm btn-secondary', onClick: () => openForm(row) }, t.edit),
+        el('button', { class: 'btn btn-sm btn-danger', onClick: async () => {
+          if (!(await confirmDialog())) return;
+          const r = await api.remove('followups', row.id);
+          if (r.ok) { toast(t.deleted, 'success'); window.dispatchEvent(new Event('route:refresh')); }
+          else toast(r.error || t.error, 'error');
+        } }, t.delete),
+      ]
+    )
+  ));
+
+  return root;
+}
+
+/* ============================================================
+   RESOURCES
+   ============================================================ */
+export async function resourcesPage() {
+  const root = el('div', {}, loader());
+  const res = await api.list('resources');
+  root.innerHTML = '';
+  const rows = res.data || [];
+
+  const openForm = () => {
+    const title = input({});
+    const desc = textarea({});
+    const type = select([
+      { value: 'note', label: 'ملاحظة' },
+      { value: 'link', label: 'رابط' },
+      { value: 'file', label: 'ملف' },
+    ], {});
+    const url = input({ placeholder: 'https://...' });
+
+    const footer = el('div', { class: 'flex gap-2' },
+      el('button', { class: 'btn btn-secondary', onClick: () => m.close() }, t.cancel),
+      el('button', { class: 'btn btn-primary', onClick: async () => {
+        try {
+          const r = await api.create('resources', {
+            title: title.value.trim(), description: desc.value.trim() || null,
+            type: type.value, url: url.value.trim() || null,
+          });
+          if (!r.ok) throw new Error(r.error);
+          toast(t.created, 'success');
+          m.close();
+          window.dispatchEvent(new Event('route:refresh'));
+        } catch (e) { toast(e.message || t.error, 'error'); }
+      } }, t.save)
+    );
+
+    const m = openModal({
+      title: t.add,
+      body: el('div', {}, field(t.task_title, title), field(t.description, desc),
+        el('div', { class: 'form-row' }, field('النوع', type), field('الرابط', url))),
+      footer,
+    });
+  };
+
+  root.appendChild(el('div', { class: 'page-header' },
+    el('h1', { class: 'page-title' }, t.nav_resources),
+    el('div', { class: 'page-actions' },
+      el('button', { class: 'btn btn-primary', onClick: () => openForm() }, '+ ' + t.add)
+    )
+  ));
+
+  root.appendChild(el('div', { class: 'card' },
+    dataTable(
+      [
+        { key: 'title', label: t.task_title },
+        { key: 'type', label: 'النوع', render: (r) => badge(r.type, 'info') },
+        { key: 'url', label: 'الرابط', render: (r) => r.url ? el('a', { href: r.url, target: '_blank', rel: 'noopener' }, 'فتح') : '—' },
+      ],
+      rows,
+      (row) => [
+        el('button', { class: 'btn btn-sm btn-danger', onClick: async () => {
+          if (!(await confirmDialog())) return;
+          const r = await api.remove('resources', row.id);
+          if (r.ok) { toast(t.deleted, 'success'); window.dispatchEvent(new Event('route:refresh')); }
+          else toast(r.error || t.error, 'error');
+        } }, t.delete),
+      ]
+    )
+  ));
+
+  return root;
+}
+
+/* ============================================================
+   AI
+   ============================================================ */
+export async function aiPage() {
+  const root = el('div', {});
+
+  const prompt = textarea({ placeholder: t.ai_prompt });
+  const type = select([
+    { value: 'topics', label: t.ai_topics },
+    { value: 'questions', label: t.ai_questions },
+    { value: 'games', label: t.ai_games },
+    { value: 'quiz', label: t.ai_quiz },
+    { value: 'plan', label: t.ai_plan },
+  ], {});
+  const output = el('div', { class: 'ai-output' }, '...');
+  const note = el('div', { class: 'ai-note hidden' });
+
+  const generate = async () => {
+    output.textContent = t.loading;
+    note.classList.add('hidden');
+    const r = await api.ai(prompt.value.trim(), type.value);
+    if (!r.ok) { output.textContent = r.error || t.error; return; }
+    output.textContent = r.data.content;
+    if (r.data.source === 'fallback') {
+      note.textContent = t.ai_fallback + ' — ' + (r.data.note || '');
+      note.classList.remove('hidden');
+    } else {
+      note.textContent = t.ai_note;
+      note.classList.remove('hidden');
+    }
+  };
+
+  root.appendChild(el('div', { class: 'page-header' },
+    el('h1', { class: 'page-title' }, t.ai_title)
+  ));
+
+  root.appendChild(el('div', { class: 'card' },
+    el('div', { class: 'ai-grid' },
+      el('div', {},
+        field(t.ai_type, type),
+        field(t.ai_prompt, prompt),
+        el('button', { class: 'btn btn-primary', onClick: generate }, t.ai_generate)
+      ),
+      el('div', {}, output, note)
+    )
+  ));
+
+  return root;
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+export async function settingsPage() {
+  const root = el('div', {});
+  const p = state.profile || {};
+  root.appendChild(el('div', { class: 'page-header' },
+    el('h1', { class: 'page-title' }, t.nav_settings)
+  ));
+  root.appendChild(el('div', { class: 'card' },
+    field(t.full_name, input({ value: p.full_name || '', disabled: true })),
+    field(t.email, input({ value: p.email || '', disabled: true })),
+    field(t.phone, input({ value: p.phone || '', disabled: true })),
+    field(t.role, input({ value: state.role || '', disabled: true })),
+    el('button', {
+      class: 'btn btn-secondary mt-4',
+      onClick: () => { location.hash = '#/change-password'; }
+    }, t.change_password)
+  ));
+  return root;
+}
+
+/* ============================================================
+   CHANGE PASSWORD
+   ============================================================ */
+export async function changePasswordPage() {
+  const root = el('div', {});
+  const newPass = input({ type: 'password', placeholder: '••••••••' });
+  const confirmPass = input({ type: 'password', placeholder: '••••••••' });
+
+  root.appendChild(el('div', { class: 'page-header' },
+    el('h1', { class: 'page-title' }, t.change_password)
+  ));
+
+  root.appendChild(el('div', { class: 'card' },
+    field(t.new_password, newPass),
+    field(t.confirm_password, confirmPass),
+    el('button', { class: 'btn btn-primary', onClick: async () => {
+      if (newPass.value.length < 8) {
+        toast(t.password_too_short, 'error');
+        return;
+      }
+      if (newPass.value !== confirmPass.value) {
+        toast(t.passwords_mismatch, 'error');
+        return;
+      }
+      const r = await api.changePassword(newPass.value);
+      if (r.ok) {
+        toast(t.password_changed, 'success');
+        newPass.value = '';
+        confirmPass.value = '';
+      } else {
+        toast(r.error || t.error, 'error');
+      }
+    } }, t.save)
+  ));
+
+  return root;
+}
