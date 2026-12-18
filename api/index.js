@@ -3,7 +3,8 @@ import { requireAuth } from './_lib/auth.js';
 import { dispatch } from './_lib/router.js';
 import { rateLimit, clientIp } from './_lib/rateLimit.js';
 
-const PUBLIC_ACTIONS = new Set(['login', 'me']);
+// الإجراءات التي لا تحتاج توكن
+const PUBLIC_ACTIONS = new Set(['login', 'register', 'me']);
 
 export default async function handler(req, res) {
   setCors(res);
@@ -27,8 +28,7 @@ export default async function handler(req, res) {
     const ctx = { method: req.method, query, body, role: null };
 
     const isPublic =
-      query.resource === 'auth' &&
-      PUBLIC_ACTIONS.has(query.action || '');
+      query.resource === 'auth' && PUBLIC_ACTIONS.has(query.action || '');
 
     if (!isPublic) {
       const auth = await requireAuth(req);
