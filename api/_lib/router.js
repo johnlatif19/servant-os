@@ -1,10 +1,8 @@
 import { crudHandler } from './handlers.js';
 import { authRouter } from './authRoutes.js';
 import { supabaseAdmin } from './supabase.js';
-import { requireAuth, isAdmin } from './auth.js';
 import { generateAI } from './ai/provider.js';
 
-// ---- CRUD configs ----
 const servants = crudHandler({
   table: 'servants',
   select: '*, profiles(id,full_name,email,phone,is_active,role_id)',
@@ -18,7 +16,7 @@ const youth = crudHandler({
   select: '*, groups(id,name), servants(id,profiles(full_name))',
   writable: ['full_name', 'phone', 'school_year', 'group_id', 'servant_id', 'notes', 'is_active'],
   required: ['full_name', 'school_year'],
-  adminOnly: false, // servants can add/update within their scope (RLS enforces)
+  adminOnly: false,
   filters: ['group_id', 'servant_id', 'school_year', 'is_active'],
 });
 
@@ -87,7 +85,6 @@ const notifications = crudHandler({
   filters: ['user_id', 'is_read'],
 });
 
-// ---- Dashboard ----
 async function dashboardHandler(req, res, ctx) {
   const { data, error } = await supabaseAdmin.from('v_dashboard_stats').select('*').single();
   if (error) throw { status: 400, message: error.message };
@@ -101,7 +98,6 @@ async function dashboardHandler(req, res, ctx) {
   return { data: { stats: data, recent_meetings: recent || [] } };
 }
 
-// ---- AI ----
 async function aiHandler(req, res, ctx) {
   if (ctx.method !== 'POST') throw { status: 405, message: 'POST only' };
   const { prompt, type } = ctx.body || {};
@@ -110,7 +106,6 @@ async function aiHandler(req, res, ctx) {
   return { data: result };
 }
 
-// ---- Resource map ----
 const map = {
   auth: authRouter,
   dashboard: dashboardHandler,
