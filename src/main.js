@@ -3,7 +3,7 @@ import { el, toast } from './ui.js';
 import { t } from './i18n.js';
 import { initAuth, state, logout } from './store.js';
 import {
-  loginPage, dashboardPage, servantsPage, youthPage, groupsPage,
+  loginPage, registerPage, dashboardPage, servantsPage, youthPage, groupsPage,
   meetingsPage, attendancePage, followupsPage, tasksPage,
   resourcesPage, aiPage, settingsPage, changePasswordPage,
 } from './pages.js';
@@ -38,6 +38,11 @@ function canAccess(route) {
   return route.roles.includes(state.role);
 }
 
+function closeMobileMenu() {
+  document.getElementById('sidebar')?.classList.remove('open');
+  document.getElementById('sidebar-backdrop')?.classList.remove('open');
+}
+
 function renderShell(activePath, content) {
   const visibleRoutes = routes.filter((r) => canAccess(r));
 
@@ -48,10 +53,7 @@ function renderShell(activePath, content) {
         el('a', {
           class: 'nav-item' + (r.path === activePath ? ' active' : ''),
           href: '#' + r.path,
-          onClick: () => {
-            document.getElementById('sidebar')?.classList.remove('open');
-            document.getElementById('sidebar-backdrop')?.classList.remove('open');
-          },
+          onClick: () => closeMobileMenu(),
         }, el('span', { class: 'icon' }, r.icon), r.label)
       )
     ),
@@ -61,10 +63,7 @@ function renderShell(activePath, content) {
   const backdrop = el('div', {
     class: 'sidebar-backdrop',
     id: 'sidebar-backdrop',
-    onClick: () => {
-      document.getElementById('sidebar')?.classList.remove('open');
-      document.getElementById('sidebar-backdrop')?.classList.remove('open');
-    },
+    onClick: closeMobileMenu,
   });
 
   const topbar = el('header', { class: 'topbar' },
@@ -97,22 +96,28 @@ function renderShell(activePath, content) {
 
 async function render() {
   const path = currentPath();
+  const isPublic = path === '/login' || path === '/register';
 
-  if (!state.token && path !== '/login') {
+  // إذا لم يكن مسجلاً وليس في صفحة عامة → اذهب للدخول
+  if (!state.token && !isPublic) {
     navigate('/login');
     return;
   }
-  if (state.token && path === '/login') {
+
+  // إذا كان مسجلاً وحاول فتح صفحة عامة → اذهب للوحة التحكم
+  if (state.token && isPublic) {
     navigate('/dashboard');
     return;
   }
 
-  if (path === '/login') {
+  // الصفحات العامة
+  if (isPublic) {
     app.innerHTML = '';
-    app.appendChild(loginPage(navigate));
+    app.appendChild(path === '/register' ? registerPage(navigate) : loginPage(navigate));
     return;
   }
 
+  // الصفحات المحمية
   const route = routes.find((r) => r.path === path);
   if (!route) {
     navigate('/dashboard');
