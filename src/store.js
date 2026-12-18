@@ -1,11 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
-const anon = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 
-export const supabase = createClient(url, anon, {
+export const supabase = createClient(url, key, {
   auth: { persistSession: true, autoRefreshToken: true },
 });
+
+console.log('URL:', import.meta.env.VITE_SUPABASE_URL);
+console.log('KEY:', import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY);
 
 export const state = {
   user: null,
