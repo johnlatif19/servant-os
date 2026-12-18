@@ -5,22 +5,22 @@ import { initAuth, state, logout } from './store.js';
 import {
   loginPage, dashboardPage, servantsPage, youthPage, groupsPage,
   meetingsPage, attendancePage, followupsPage, tasksPage,
-  resourcesPage, aiPage, settingsPage,
+  resourcesPage, aiPage, settingsPage, changePasswordPage,
 } from './pages.js';
 
-/* ---------- Routes ---------- */
 const routes = [
-  { path: '/dashboard',  label: t.nav_dashboard,  icon: '📊', page: dashboardPage,  roles: ['super_admin','ministry_admin','servant'] },
-  { path: '/servants',   label: t.nav_servants,   icon: '👥', page: servantsPage,   roles: ['super_admin','ministry_admin'] },
-  { path: '/youth',      label: t.nav_youth,      icon: '🧑‍🎓', page: youthPage,      roles: ['super_admin','ministry_admin','servant'] },
-  { path: '/groups',     label: t.nav_groups,     icon: '📁', page: groupsPage,     roles: ['super_admin','ministry_admin'] },
-  { path: '/meetings',   label: t.nav_meetings,   icon: '📅', page: meetingsPage,   roles: ['super_admin','ministry_admin','servant'] },
-  { path: '/attendance', label: t.nav_attendance, icon: '✅', page: attendancePage, roles: ['super_admin','ministry_admin','servant'] },
-  { path: '/followups',  label: t.nav_followups,  icon: '🔔', page: followupsPage,  roles: ['super_admin','ministry_admin','servant'] },
-  { path: '/tasks',      label: t.nav_tasks,      icon: '📝', page: tasksPage,      roles: ['super_admin','ministry_admin','servant'] },
-  { path: '/resources',  label: t.nav_resources,  icon: '📚', page: resourcesPage,  roles: ['super_admin','ministry_admin','servant'] },
-  { path: '/ai',         label: t.nav_ai,         icon: '🤖', page: aiPage,         roles: ['super_admin','ministry_admin','servant'] },
-  { path: '/settings',   label: t.nav_settings,   icon: '⚙️', page: settingsPage,   roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/dashboard',       label: t.nav_dashboard,       icon: '📊', page: dashboardPage,      roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/servants',        label: t.nav_servants,        icon: '👥', page: servantsPage,       roles: ['super_admin','ministry_admin'] },
+  { path: '/youth',           label: t.nav_youth,           icon: '🧑‍🎓', page: youthPage,          roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/groups',          label: t.nav_groups,          icon: '📁', page: groupsPage,         roles: ['super_admin','ministry_admin'] },
+  { path: '/meetings',        label: t.nav_meetings,        icon: '📅', page: meetingsPage,       roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/attendance',      label: t.nav_attendance,      icon: '✅', page: attendancePage,     roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/followups',       label: t.nav_followups,       icon: '🔔', page: followupsPage,      roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/tasks',           label: t.nav_tasks,           icon: '📝', page: tasksPage,          roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/resources',       label: t.nav_resources,       icon: '📚', page: resourcesPage,      roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/ai',              label: t.nav_ai,              icon: '🤖', page: aiPage,             roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/settings',        label: t.nav_settings,        icon: '⚙️', page: settingsPage,       roles: ['super_admin','ministry_admin','servant'] },
+  { path: '/change-password', label: t.nav_change_password, icon: '🔑', page: changePasswordPage, roles: ['super_admin','ministry_admin','servant'] },
 ];
 
 const app = document.getElementById('app');
@@ -81,11 +81,11 @@ function renderShell(activePath, content) {
 async function render() {
   const path = currentPath();
 
-  if (!state.user && path !== '/login') {
+  if (!state.token && path !== '/login') {
     navigate('/login');
     return;
   }
-  if (state.user && path === '/login') {
+  if (state.token && path === '/login') {
     navigate('/dashboard');
     return;
   }
