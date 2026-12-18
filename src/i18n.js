@@ -2,7 +2,6 @@ export const t = {
   appName: 'SERVANT OS',
   tagline: 'منصة إدارة خدمة الشباب',
 
-  // Auth
   login: 'تسجيل الدخول',
   logout: 'تسجيل الخروج',
   email: 'البريد الإلكتروني',
@@ -11,7 +10,6 @@ export const t = {
   loginError: 'بيانات الدخول غير صحيحة',
   welcome: 'مرحباً',
 
-  // Nav
   nav_dashboard: 'لوحة التحكم',
   nav_servants: 'الخدام',
   nav_youth: 'الشباب',
@@ -23,8 +21,8 @@ export const t = {
   nav_resources: 'المصادر',
   nav_ai: 'المساعد الذكي',
   nav_settings: 'الإعدادات',
+  nav_change_password: 'تغيير كلمة المرور',
 
-  // Dashboard
   total_servants: 'إجمالي الخدام',
   total_youth: 'إجمالي الشباب',
   upcoming_meetings: 'الاجتماعات القادمة',
@@ -33,7 +31,6 @@ export const t = {
   total_present: 'إجمالي الحضور',
   recent_meetings: 'أحدث الاجتماعات',
 
-  // Common
   add: 'إضافة',
   edit: 'تعديل',
   delete: 'حذف',
@@ -50,7 +47,6 @@ export const t = {
   deleted: 'تم الحذف',
   error: 'حدث خطأ',
 
-  // Servants
   servant_name: 'اسم الخادم',
   servant_email: 'البريد',
   servant_phone: 'الهاتف',
@@ -59,7 +55,6 @@ export const t = {
   inactive: 'غير نشط',
   invite_servant: 'دعوة خادم',
 
-  // Youth
   youth_name: 'اسم الشاب',
   school_year: 'السنة الدراسية',
   first_secondary: 'أولى ثانوي',
@@ -68,7 +63,6 @@ export const t = {
   group: 'المجموعة',
   responsible_servant: 'الخادم المسؤول',
 
-  // Meetings
   meeting_title: 'عنوان الاجتماع',
   meeting_topic: 'الموضوع',
   meeting_date: 'التاريخ',
@@ -78,13 +72,11 @@ export const t = {
   completed: 'مكتمل',
   cancelled: 'ملغي',
 
-  // Attendance
   present: 'حاضر',
   absent: 'غائب',
   excused: 'معذور',
   record_attendance: 'تسجيل الحضور',
 
-  // Tasks
   task_title: 'عنوان المهمة',
   description: 'الوصف',
   priority: 'الأولوية',
@@ -95,12 +87,10 @@ export const t = {
   in_progress: 'قيد التنفيذ',
   due_date: 'تاريخ الاستحقاق',
 
-  // Followups
   followup_reason: 'سبب المتابعة',
   followup_notes: 'ملاحظات',
   overdue: 'متأخرة',
 
-  // AI
   ai_title: 'المساعد الذكي',
   ai_prompt: 'اكتب طلبك...',
   ai_type: 'نوع الطلب',
@@ -113,9 +103,15 @@ export const t = {
   ai_note: 'الاقتراحات مولّدة آلياً — راجعها مع المصادر المعتمدة.',
   ai_fallback: 'وضع القوالب المحلية (لا يوجد مزوّد AI)',
 
-  // Settings
   profile: 'الملف الشخصي',
   full_name: 'الاسم الكامل',
   phone: 'الهاتف',
   role: 'الدور',
+
+  change_password: 'تغيير كلمة المرور',
+  new_password: 'كلمة المرور الجديدة',
+  confirm_password: 'تأكيد كلمة المرور',
+  password_changed: 'تم تغيير كلمة المرور بنجاح',
+  password_too_short: 'كلمة المرور يجب أن تكون 8 أحرف على الأقل',
+  passwords_mismatch: 'كلمتا المرور غير متطابقتين',
 };
