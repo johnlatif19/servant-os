@@ -18,7 +18,6 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 
-/* ---------- Toast ---------- */
 let toastContainer;
 export function toast(message, type = 'info') {
   if (!toastContainer) {
@@ -30,12 +29,10 @@ export function toast(message, type = 'info') {
   setTimeout(() => node.remove(), 3500);
 }
 
-/* ---------- Loader ---------- */
 export function loader() {
   return el('div', { class: 'loader' }, el('div', { class: 'spinner' }));
 }
 
-/* ---------- Empty state ---------- */
 export function emptyState(message = t.no_data) {
   return el('div', { class: 'empty-state' },
     el('div', { class: 'icon' }, '📭'),
@@ -43,7 +40,6 @@ export function emptyState(message = t.no_data) {
   );
 }
 
-/* ---------- Stat card ---------- */
 export function statCard(label, value, icon = '📊') {
   return el('div', { class: 'stat-card' },
     el('div', { class: 'stat-icon' }, icon),
@@ -52,7 +48,6 @@ export function statCard(label, value, icon = '📊') {
   );
 }
 
-/* ---------- Modal ---------- */
 export function openModal({ title, body, footer }) {
   const backdrop = el('div', { class: 'modal-backdrop' });
   const close = () => backdrop.remove();
@@ -72,7 +67,6 @@ export function openModal({ title, body, footer }) {
   return { close, modal };
 }
 
-/* ---------- Confirm dialog ---------- */
 export function confirmDialog(message = t.confirm_delete) {
   return new Promise((resolve) => {
     const footer = el('div', { class: 'flex gap-2' },
@@ -83,7 +77,6 @@ export function confirmDialog(message = t.confirm_delete) {
   });
 }
 
-/* ---------- Data table ---------- */
 export function dataTable(columns, rows, onRowAction) {
   if (!rows || rows.length === 0) return emptyState();
 
@@ -107,12 +100,10 @@ export function dataTable(columns, rows, onRowAction) {
   );
 }
 
-/* ---------- Badge ---------- */
 export function badge(text, variant = 'muted') {
   return el('span', { class: `badge badge-${variant}` }, text);
 }
 
-/* ---------- Field helpers ---------- */
 export function field(label, input) {
   return el('div', { class: 'form-group' },
     el('label', { class: 'form-label' }, label),
