@@ -2,7 +2,7 @@ import { state, setApiFetch } from './store.js';
 
 async function apiFetch(path, options = {}) {
   const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-  if (state.token) headers.Authorization = `Bearer ${state.token}`;
+  if (!options.noAuth && state.token) headers.Authorization = `Bearer ${state.token}`;
 
   const res = await fetch(path, { ...options, headers });
   const json = await res.json().catch(() => ({}));
@@ -20,34 +20,27 @@ function q(params) {
 }
 
 export const api = {
-  // Auth
+  login: (email, password) => apiFetch('/api/index?resource=auth&action=login', {
+    method: 'POST', body: JSON.stringify({ email, password }), noAuth: true,
+  }),
   me: () => apiFetch('/api/index?resource=auth&action=me'),
   invite: (payload) => apiFetch('/api/index?resource=auth&action=invite', {
     method: 'POST', body: JSON.stringify(payload),
   }),
-
-  // Dashboard
+  changePassword: (new_password) => apiFetch('/api/index?resource=auth&action=change_password', {
+    method: 'POST', body: JSON.stringify({ new_password }),
+  }),
   dashboard: () => apiFetch('/api/index?resource=dashboard'),
-
-  // Generic CRUD
-  list: (resource, filters = {}) =>
-    apiFetch(`/api/index?${q({ resource, ...filters })}`),
-  get: (resource, id) =>
-    apiFetch(`/api/index?${q({ resource, id })}`),
-  create: (resource, payload) =>
-    apiFetch(`/api/index?resource=${resource}`, {
-      method: 'POST', body: JSON.stringify(payload),
-    }),
-  update: (resource, id, payload) =>
-    apiFetch(`/api/index?${q({ resource, id })}`, {
-      method: 'PATCH', body: JSON.stringify(payload),
-    }),
-  remove: (resource, id) =>
-    apiFetch(`/api/index?${q({ resource, id })}`, { method: 'DELETE' }),
-
-  // AI
-  ai: (prompt, type) =>
-    apiFetch('/api/index?resource=ai', {
-      method: 'POST', body: JSON.stringify({ prompt, type }),
-    }),
+  list: (resource, filters = {}) => apiFetch(`/api/index?${q({ resource, ...filters })}`),
+  get: (resource, id) => apiFetch(`/api/index?${q({ resource, id })}`),
+  create: (resource, payload) => apiFetch(`/api/index?resource=${resource}`, {
+    method: 'POST', body: JSON.stringify(payload),
+  }),
+  update: (resource, id, payload) => apiFetch(`/api/index?${q({ resource, id })}`, {
+    method: 'PATCH', body: JSON.stringify(payload),
+  }),
+  remove: (resource, id) => apiFetch(`/api/index?${q({ resource, id })}`, { method: 'DELETE' }),
+  ai: (prompt, type) => apiFetch('/api/index?resource=ai', {
+    method: 'POST', body: JSON.stringify({ prompt, type }),
+  }),
 };
