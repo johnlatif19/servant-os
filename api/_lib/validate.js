@@ -18,7 +18,6 @@ export function requireFields(obj, fields) {
 
 export function parseId(value) {
   if (!value) return null;
-  // Accept uuid or numeric
   return String(value);
 }
 
