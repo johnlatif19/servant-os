@@ -1,7 +1,7 @@
 import { el, toast, loader, emptyState, statCard, openModal, confirmDialog,
          dataTable, badge, field, input, select, textarea } from './ui.js';
 import { api } from './api.js';
-import { state, login, logout } from './store.js';
+import { state, login } from './store.js';
 import { t } from './i18n.js';
 
 /* ============================================================
@@ -92,7 +92,7 @@ export async function servantsPage() {
     const name = input({ value: row?.profiles?.full_name || '' });
     const email = input({ value: row?.profiles?.email || '', type: 'email' });
     const role = select([
-      { value: 'servant', label: t.role + ': خادم' },
+      { value: 'servant', label: 'خادم' },
       { value: 'ministry_admin', label: 'مدير الخدمة' },
       { value: 'super_admin', label: 'مدير النظام' },
     ], { value: 'servant' });
@@ -799,7 +799,49 @@ export async function settingsPage() {
     field(t.full_name, input({ value: p.full_name || '', disabled: true })),
     field(t.email, input({ value: p.email || '', disabled: true })),
     field(t.phone, input({ value: p.phone || '', disabled: true })),
-    field(t.role, input({ value: state.role || '', disabled: true }))
+    field(t.role, input({ value: state.role || '', disabled: true })),
+    el('button', {
+      class: 'btn btn-secondary mt-4',
+      onClick: () => { location.hash = '#/change-password'; }
+    }, t.change_password)
   ));
+  return root;
+}
+
+/* ============================================================
+   CHANGE PASSWORD
+   ============================================================ */
+export async function changePasswordPage() {
+  const root = el('div', {});
+  const newPass = input({ type: 'password', placeholder: '••••••••' });
+  const confirmPass = input({ type: 'password', placeholder: '••••••••' });
+
+  root.appendChild(el('div', { class: 'page-header' },
+    el('h1', { class: 'page-title' }, t.change_password)
+  ));
+
+  root.appendChild(el('div', { class: 'card' },
+    field(t.new_password, newPass),
+    field(t.confirm_password, confirmPass),
+    el('button', { class: 'btn btn-primary', onClick: async () => {
+      if (newPass.value.length < 8) {
+        toast(t.password_too_short, 'error');
+        return;
+      }
+      if (newPass.value !== confirmPass.value) {
+        toast(t.passwords_mismatch, 'error');
+        return;
+      }
+      const r = await api.changePassword(newPass.value);
+      if (r.ok) {
+        toast(t.password_changed, 'success');
+        newPass.value = '';
+        confirmPass.value = '';
+      } else {
+        toast(r.error || t.error, 'error');
+      }
+    } }, t.save)
+  ));
+
   return root;
 }
