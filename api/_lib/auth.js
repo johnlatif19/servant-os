@@ -1,9 +1,5 @@
 import { supabaseAdmin } from './supabase.js';
 
-/**
- * Verify Bearer token and return { user, profile, role }.
- * Throws { status, message } on failure.
- */
 export async function requireAuth(req, allowedRoles = null) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
