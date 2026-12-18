@@ -1,12 +1,21 @@
 import { setCors, handlePreflight } from './_lib/cors.js';
 import { requireAuth } from './_lib/auth.js';
 import { dispatch } from './_lib/router.js';
+import { rateLimit, clientIp } from './_lib/rateLimit.js';
+
+const PUBLIC_ACTIONS = new Set(['login', 'me']);
 
 export default async function handler(req, res) {
   setCors(res);
   if (handlePreflight(req, res)) return;
 
   try {
+    const ip = clientIp(req);
+    const globalRl = rateLimit(`global:${ip}`, { max: 120, windowMs: 60_000 });
+    if (!globalRl.allowed) {
+      return res.status(429).json({ ok: false, error: 'Too many requests' });
+    }
+
     const url = new URL(req.url, `http://${req.headers.host}`);
     const query = Object.fromEntries(url.searchParams.entries());
 
@@ -17,10 +26,11 @@ export default async function handler(req, res) {
 
     const ctx = { method: req.method, query, body, role: null };
 
-    // Public resources (no auth): none — auth handled inside authRouter
-    if (query.resource === 'auth' && (query.action === 'me' || query.action === 'session')) {
-      // requireAuth called inside
-    } else {
+    const isPublic =
+      query.resource === 'auth' &&
+      PUBLIC_ACTIONS.has(query.action || '');
+
+    if (!isPublic) {
       const auth = await requireAuth(req);
       ctx.role = auth.role;
       ctx.profile = auth.profile;
